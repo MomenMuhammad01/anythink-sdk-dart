@@ -3,14 +3,27 @@
 ![Status: Experimental](https://img.shields.io/badge/status-experimental-F59E0B?style=flat-square)
 ![Dart 3.14+](https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![Flutter 3.50+](https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white)
-![Mobile first](https://img.shields.io/badge/focus-iOS%20%26%20Android-374151?style=flat-square)
+![Cross-platform](https://img.shields.io/badge/platform-cross--platform-374151?style=flat-square)
 
-A lightweight, mobile-first Dart SDK for integrating Flutter applications with the [Anythink](https://anythink.cloud/) platform.
+A lightweight, cross-platform Dart SDK for integrating Dart and Flutter applications with the [Anythink](https://anythink.cloud/) platform.
 
 Built around a small, predictable API, the SDK handles authentication, session management, and access to project data while keeping networking details out of application code. Its core is written in pure Dart, independent of Flutter and application-level state management.
 
 > [!NOTE]
 > This is an independent, unofficial, experimental SDK under active development. It is intended for evaluation and integration exploration, not production use. Its API and scope may evolve.
+
+## Platforms
+
+![iOS](https://img.shields.io/badge/iOS-374151?style=flat-square&logo=apple&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-374151?style=flat-square&logo=apple&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-0078D4?style=flat-square)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
+![Web](https://img.shields.io/badge/Web-4285F4?style=flat-square&logo=googlechrome&logoColor=white)
+
+The SDK targets **iOS, Android, macOS, Windows, Linux, and Web** through a shared pure Dart implementation. It communicates with the Anythink REST API using Dio, with no native plugins or platform-specific SDK code. The same public API is available to Dart and Flutter applications across these targets.
+
+The bundled Flutter example is mobile-first and currently includes iOS, Android, and web runners. The web build has been verified; runtime validation across all target platforms is ongoing.
 
 ## Features
 
@@ -126,17 +139,15 @@ Sign in with a project user, optionally browse an entity's records, and sign out
 
 ### Additional platforms
 
-The SDK's pure Dart core is designed without a dependency on Flutter's UI framework. The example also includes a web target for convenient development and evaluation.
+The SDK can also be integrated into Flutter desktop applications on macOS, Windows, and Linux using the same installation and initialization steps. Desktop runners are not currently bundled with the example.
 
 To run the example on web, use `flutter run -d chrome` with the same project configuration above. For hosted web applications, configure the application's origin in Anythink's Allowed Application URLs.
-
-iOS and Android are the primary example targets; the web build has been verified. Native runtime and other platform compatibility are not yet independently validated.
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    App["Flutter application"] --> Client["AnythinkClient"]
+    App["Dart / Flutter application"] --> Client["AnythinkClient"]
     Client --> Auth["AuthClient"]
     Client --> Entity["EntityClient"]
     Auth --> Session["Session manager"]
