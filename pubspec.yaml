@@ -1,0 +1,14 @@
+name: anythink_sdk
+description: An unofficial Dart SDK for signing in to Anythink and reading project records.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  dio: ^5.11.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

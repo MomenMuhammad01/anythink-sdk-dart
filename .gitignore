@@ -1,0 +1,26 @@
+# https://dart.dev/tools/private-files
+# Created by `dart pub`
+.dart_tool/
+build/
+coverage/
+
+# Avoid committing pubspec.lock for library packages; see
+# https://dart.dev/tools/pub/private-files#pubspec-lock.
+pubspec.lock
+!/example/pubspec.lock
+
+.private/
+FINDINGS.md
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.iml
+IDEWorkspaceChecks.plist
+WorkspaceSettings.xcsettings
+
+/example/.flutter-plugins-dependencies

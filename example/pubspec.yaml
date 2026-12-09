@@ -1,0 +1,22 @@
+name: anythink_sdk_example
+description: A Flutter example for the Anythink Dart SDK.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  anythink_sdk:
+    path: ..
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
