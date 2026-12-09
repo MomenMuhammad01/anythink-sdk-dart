@@ -1,158 +1,219 @@
-# Anythink SDK for Dart
+# Anythink SDK for Dart & Flutter
 
-`anythink_sdk` is an unofficial, independently developed Dart client for
-Anythink. It covers email and password sign-in, in-memory sessions with
-automatic token rotation, sign-out, and paginated entity reads as a project
-user.
+![Status: Experimental](https://img.shields.io/badge/status-experimental-F59E0B?style=flat-square)
+![Dart 3.14+](https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=flat-square&logo=dart&logoColor=white)
+![Flutter 3.50+](https://img.shields.io/badge/Flutter-3.50%2B-02569B?style=flat-square&logo=flutter&logoColor=white)
+![Mobile first](https://img.shields.io/badge/focus-iOS%20%26%20Android-374151?style=flat-square)
 
-## Quick start
+A lightweight, mobile-first Dart SDK for integrating Flutter applications with the [Anythink](https://anythink.cloud/) platform.
 
-With Dart 3.14 or later in the Dart 3 series, add this checkout to your
-application's `pubspec.yaml` and run `dart pub get` or `flutter pub get`.
+Built around a small, predictable API, the SDK handles authentication, session management, and access to project data while keeping networking details out of application code. Its core is written in pure Dart, independent of Flutter and application-level state management.
+
+> [!NOTE]
+> This is an independent, unofficial, experimental SDK under active development. It is intended for evaluation and integration exploration, not production use. Its API and scope may evolve.
+
+## Features
+
+| Capability | Description |
+| --- | --- |
+| Authentication | Email and password sign-in and sign-out |
+| Session management | In-memory sessions and automatic access-token refresh on authenticated reads |
+| Token rotation | Concurrent requests share a single refresh operation, with a bounded retry |
+| Entity access | Authenticated, paginated reads from project-defined entities |
+| Error handling | Typed exceptions with HTTP status, validation details, and request diagnostics |
+| Developer tooling | Built-in debug logging and a Flutter integration example |
+
+## Getting started
+
+### 1. Install the SDK
+
+Clone the repository:
+
+```bash
+git clone https://github.com/MomenMuhammad01/anythink-sdk-dart.git
+```
+
+The package requires Dart 3.14 or later in the Dart 3 series. Add it to your application's `pubspec.yaml` using a local path:
 
 ```yaml
 dependencies:
   anythink_sdk:
-    path: ../anythink_sdk
+    path: ../anythink-sdk-dart
 ```
 
-Copy your **Project / Org ID** and **API URL** from **My Anythink → Projects**.
-The project's **API Docs** also shows the API URL in Swagger. Pass only its
-scheme and host as `apiOrigin`. If omitted, it defaults to
-`https://api.my.anythink.cloud`. [Project settings](https://docs.anythink.cloud/deploy/account-and-billing#open-a-project-in-the-anythink-dashboard) · [Project API docs](https://docs.anythink.cloud/guides/rest-api/project-api-docs)
+Adjust the path to match your checkout, then run `flutter pub get` (or `dart pub get` for a Dart-only project).
 
-Use an active project user. To read an entity, enable **API Access** for
-the user's role and grant the role **Read** permission on that entity.
+### 2. Configure your Anythink project
 
-Replace the project ID, origin, and `notes` with your project's values,
-then call the function with the user's credentials.
+In [My Anythink](https://my.anythink.cloud/), open your project and locate its **Project / Org ID** and **API URL**.
+
+- Use the API URL's HTTPS origin (scheme and host only) as `apiOrigin`. The SDK constructs the project and endpoint paths.
+- Use an active project user with API Access enabled on their role.
+- For entity reads, grant that role Read permission on the desired entity.
+
+See the [project API documentation](https://docs.anythink.cloud/guides/rest-api/project-api-docs) for more information.
+
+### 3. Initialize the client
 
 ```dart
 import 'package:anythink_sdk/anythink_sdk.dart';
 
-Future<void> readNotes(String email, String password) async {
-  final client = AnythinkClient(
-    config: AnythinkConfig(
-      projectId: 12345678,
-      apiOrigin: Uri.https('api.uk01-lon.anythink.cloud'),
-    ),
-  );
-
-  await client.auth.signIn(email: email, password: password);
-  try {
-    final page = await client.entity('notes').list();
-    print('Read ${page.items.length} records.');
-  } finally {
-    await client.auth.signOut();
-  }
-}
+final anythink = AnythinkClient(
+  config: AnythinkConfig(
+    projectId: 12345678,
+    apiOrigin: Uri.https('api.uk01-lon.anythink.cloud'),
+  ),
+);
 ```
 
-## Authentication and sessions
+Replace the example project ID and origin with your project's values. If no origin is provided, the SDK uses `https://api.my.anythink.cloud`.
 
-In an interactive app, create one client per signed-in user and keep it
-for subsequent reads. `client.auth.session` returns a snapshot with an
-estimated access-token expiry, or `null` when the client has no session.
+Keep a single client for the user's session and inject it wherever your application needs it.
 
-A read that receives `401` can trigger a refresh and is replayed at most once.
-Concurrent reads share a refresh, and the SDK replaces the token pair after
-rotation. A connection failure during refresh leaves the session available
-for a later attempt. A rejected refresh token clears the session.
-`signOut()` clears the local session immediately, then attempts to revoke
-the current refresh token. The returned future can fail if revocation fails.
-[Anythink session lifecycle](https://docs.anythink.cloud/guides/authentication/sign-in#sessions-access-and-refresh-tokens)
+### 4. Authenticate and access data
 
-## Entity reads
+```dart
+await anythink.auth.signIn(
+  email: email,
+  password: password,
+);
 
-`client.entity(name).list()` reads one page using Anythink's default
-ordering. Pages start at 1 and default to 25 records. Set `pageSize` to a
-value from 1 to 1,000. Each item is a map whose fields follow the project
-schema. Use `hasNextPage` to decide whether to request the next page.
-Anythink applies the signed-in user's permissions and row-level access.
-[Anythink REST reference](https://docs.anythink.cloud/reference/rest-api#list-records)
+final page = await anythink.entity('notes').list(
+  page: 1,
+  pageSize: 25,
+);
 
-## Error handling
+for (final record in page.items) {
+  print(record['id']);
+}
 
-Catch `AnythinkException` to handle SDK failures. Use `message` for feedback
-and `statusCode` or `traceId` for diagnostics. For HTTP errors, `traceId`
-uses `x-correlation-id` when the body has no trace ID.
+// Use page.hasNextPage to determine whether more records are available.
 
-| Exception | When to expect it |
-| --- | --- |
-| `AnythinkAuthException` | The session is absent or changed, or Anythink returned `401`. |
-| `AnythinkValidationException` | Anythink returned `400`. Check `fieldErrors` for messages grouped by field. |
-| `AnythinkNetworkException` | A connection or certificate check failed, or the request timed out. |
-| `AnythinkApiException` | Another HTTP error, such as a role denial or rate limit. Check `retryAfter` when present. |
-| `AnythinkResponseException` | A successful response had an unexpected shape. |
+// When the user signs out:
+await anythink.auth.signOut();
+```
 
-Invalid local arguments, such as a page number below 1, produce Dart
-argument errors.
-
-## SDK logging
-
-The SDK logs automatically in debug builds through `dart:developer`.
-Use the `anythink.*` logger names to find HTTP, authentication, session,
-and entity activity. Profile and release builds stay silent.
-
-HTTP logs show a request block before dispatch and a response block on
-completion. Both include the method, full URL, headers, and body. The
-response adds the status and duration. JSON bodies are indented, and `↳`
-marks where a long line continues. Debug logs include the full traffic,
-including credentials and application data.
-
-## Architecture
-
-`AnythinkClient` owns the project configuration and session. Auth and entity
-operations share a small Dio transport that maps HTTP failures to SDK
-exceptions. Routes declare whether they need a signed-in session. An
-internal Dio interceptor attaches bearer tokens and can replay an
-authenticated read once after a `401`. The session manager coordinates
-token rotation. The Flutter example injects one client into its screens.
+Supply credentials collected by your application and replace `notes` with your entity's API name. Entity access is optional and independent of authentication.
 
 ## Flutter example
 
-Use Flutter 3.50 or later with Chrome installed. From the checkout, run:
+The [example application](example/) demonstrates a mobile-first integration using the SDK, Material UI, and Flutter's built-in state management. It covers three simple flows:
 
-```sh
+```mermaid
+flowchart LR
+    A["Initialize client"] --> B["Sign in"]
+    B --> C["Signed-in session"]
+    C --> D["Browse records"]
+    D --> C
+    C --> E["Sign out"]
+    E --> B
+```
+
+### Run on iOS or Android
+
+Use Flutter 3.50 or later. Start an iOS simulator, an Android emulator, or connect a physical device with the required Flutter platform tooling configured.
+
+From the repository root:
+
+```bash
 cd example
 flutter pub get
-flutter run -d chrome \
+flutter devices
+flutter run \
   --dart-define=ANYTHINK_PROJECT_ID=12345678 \
   --dart-define=ANYTHINK_API_ORIGIN=https://api.uk01-lon.anythink.cloud
 ```
 
-Replace the project ID and origin with the values from your project's
-dashboard. You can omit `ANYTHINK_API_ORIGIN` when your project uses the
-default origin. Enter a project user's credentials in the app. You can
-sign out from the signed-in screen. To read records, choose
-**Browse records**, enter an entity API name such as `notes`, and select
-**Load records**. The example shows the first page your user can access.
-In a Flutter web debug run, SDK events appear at the browser console's
-verbose level.
-For a hosted web app, add its origin to **Allowed Application URLs** in the
-Anythink dashboard. [Anythink web application setup](https://docs.anythink.cloud/guides/rest-api/sdk#set-up-your-project)
+Select your mobile device when prompted, or add `-d <device-id>` to target it explicitly. Replace the configuration values with your own project settings.
 
-## Testing and limitations
+Sign in with a project user, optionally browse an entity's records, and sign out.
 
-From the checkout root:
+### Additional platforms
 
-```sh
+The SDK's pure Dart core is designed without a dependency on Flutter's UI framework. The example also includes a web target for convenient development and evaluation.
+
+To run the example on web, use `flutter run -d chrome` with the same project configuration above. For hosted web applications, configure the application's origin in Anythink's Allowed Application URLs.
+
+iOS and Android are the primary example targets; the web build has been verified. Native runtime and other platform compatibility are not yet independently validated.
+
+## How it works
+
+```mermaid
+flowchart TD
+    App["Flutter application"] --> Client["AnythinkClient"]
+    Client --> Auth["AuthClient"]
+    Client --> Entity["EntityClient"]
+    Auth --> Session["Session manager"]
+    Session --> HTTP["Dio transport"]
+    Entity --> HTTP
+    HTTP --> API["Anythink REST API"]
+```
+
+The public client is the entry point for all operations. Internally, authentication and entity access share a Dio-based transport. Session management coordinates token rotation, while an authentication interceptor attaches access tokens and retries an authenticated read at most once after an HTTP 401.
+
+The SDK does not impose a state management library, dependency injection framework, or application architecture.
+
+## Handling errors
+
+SDK failures expose a consistent exception hierarchy.
+
+```dart
+try {
+  final page = await anythink.entity('notes').list();
+  print(page.items.length);
+} on AnythinkException catch (error) {
+  print(error.message);
+  print(error.statusCode);
+  print(error.traceId);
+}
+```
+
+| Exception | Purpose |
+| --- | --- |
+| `AnythinkAuthException` | Authentication or session failures |
+| `AnythinkValidationException` | Request validation, including field errors when provided |
+| `AnythinkNetworkException` | Connection, TLS, and timeout failures |
+| `AnythinkApiException` | Other unsuccessful HTTP responses |
+| `AnythinkResponseException` | Unexpected successful response payloads |
+
+HTTP diagnostics include the response trace ID or correlation ID when available. Invalid local arguments raise standard Dart argument errors.
+
+## Development
+
+Run the SDK checks from the repository root:
+
+```bash
 dart pub get
-dart format --output=none --set-exit-if-changed lib test example/lib example/test
 dart analyze lib test
 dart test
 ```
 
-The test suite passes with mocked HTTP responses for sign-in, authenticated
-reads, error handling, concurrent refresh, sign-out, and SDK logging. The
-Flutter example has widget tests for startup configuration and optional
-record browsing. From `example/`, run `flutter analyze` and `flutter test`.
-Pass the same `--dart-define` values when building with `flutter build web`.
-Live verification covered sign-in, rejection of invalid credentials, and
-authenticated entity reads. Token refresh and server-side revocation were
-verified with mocked responses.
+Run the example checks:
 
-Each client holds a single session in memory. Closing the app ends the
-local session. The current SDK covers email and password sign-in and
-read-only entity listing. Registration, social sign-in, persistent sessions,
-and entity writes are outside this scope.
+```bash
+cd example
+flutter pub get
+flutter analyze
+flutter test
+```
+
+The test suite covers authentication, concurrent token refresh, authenticated reads, exception mapping, development logging, and example widget behavior. Live integration has covered sign-in and authenticated entity reads; token refresh and server-side revocation have been exercised with mocked HTTP responses.
+
+Development logs are emitted through `dart:developer` under the `anythink.*` namespaces and are disabled in profile and release builds. Debug logs include full HTTP traffic, including credentials and tokens. Use disposable test accounts and do not share raw logs.
+
+## Project status
+
+The current experimental implementation focuses on email/password authentication, in-memory sessions, and read-only entity access. Persistent sessions, registration, social authentication, and entity writes are outside the current scope.
+
+The package is not published to pub.dev.
+
+## Resources
+
+- [Anythink documentation](https://docs.anythink.cloud/)
+- [REST API reference](https://docs.anythink.cloud/reference/rest-api)
+- [Authentication and sessions](https://docs.anythink.cloud/guides/authentication/sign-in)
+- [Flutter example](example/)
+
+---
+
+Independently developed by [Mo'men Muhammad](https://github.com/MomenMuhammad01). This project is not an official Anythink SDK.
