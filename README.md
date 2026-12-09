@@ -5,11 +5,10 @@ Anythink. It covers email and password sign-in, in-memory sessions with
 automatic token rotation, sign-out, and paginated entity reads as a project
 user.
 
-## Installation and configuration
+## Quick start
 
-Use Dart 3.14 or later in the Dart 3 series. Add this checkout as a path
-dependency in your application's `pubspec.yaml`, then run `dart pub get`
-or `flutter pub get` from the application directory.
+With Dart 3.14 or later in the Dart 3 series, add this checkout to your
+application's `pubspec.yaml` and run `dart pub get` or `flutter pub get`.
 
 ```yaml
 dependencies:
@@ -17,40 +16,32 @@ dependencies:
     path: ../anythink_sdk
 ```
 
-In **My Anythink → Projects**, select your project and copy its **Project /
-Org ID** and **API URL**. You can also open **API Docs** in the project
-dashboard and use the origin from the sign-in request URL shown in Swagger.
-Pass the scheme and host, such as `https://api.uk01-lon.anythink.cloud`, as
-`AnythinkConfig.apiOrigin`. The SDK adds `/org/<project ID>` and the endpoint
-path. The default origin is `https://api.my.anythink.cloud`. [Project settings](https://docs.anythink.cloud/deploy/account-and-billing#open-a-project-in-the-anythink-dashboard) · [Project API docs](https://docs.anythink.cloud/guides/rest-api/project-api-docs)
+Copy your **Project / Org ID** and **API URL** from **My Anythink → Projects**.
+The project's **API Docs** also shows the API URL in Swagger. Pass only its
+scheme and host as `apiOrigin`. If omitted, it defaults to
+`https://api.my.anythink.cloud`. [Project settings](https://docs.anythink.cloud/deploy/account-and-billing#open-a-project-in-the-anythink-dashboard) · [Project API docs](https://docs.anythink.cloud/guides/rest-api/project-api-docs)
 
 Use an active project user. To read an entity, enable **API Access** for
 the user's role and grant the role **Read** permission on that entity.
 
-## Quick start
-
-Call this function with credentials collected by your app and the API name
-of an entity in your project.
+Replace the project ID, origin, and `notes` with your project's values,
+then call the function with the user's credentials.
 
 ```dart
 import 'package:anythink_sdk/anythink_sdk.dart';
 
-Future<void> readRecords({
-  required int projectId,
-  required Uri apiOrigin,
-  required String entityName,
-  required String email,
-  required String password,
-}) async {
+Future<void> readNotes(String email, String password) async {
   final client = AnythinkClient(
-    config: AnythinkConfig(projectId: projectId, apiOrigin: apiOrigin),
+    config: AnythinkConfig(
+      projectId: 12345678,
+      apiOrigin: Uri.https('api.uk01-lon.anythink.cloud'),
+    ),
   );
 
   await client.auth.signIn(email: email, password: password);
   try {
-    final page = await client.entity(entityName).list(page: 1, pageSize: 25);
+    final page = await client.entity('notes').list();
     print('Read ${page.items.length} records.');
-    print('More pages: ${page.hasNextPage}');
   } finally {
     await client.auth.signOut();
   }
@@ -83,7 +74,8 @@ Anythink applies the signed-in user's permissions and row-level access.
 ## Error handling
 
 Catch `AnythinkException` to handle SDK failures. Use `message` for feedback
-and `statusCode` or `traceId` for diagnostics when present.
+and `statusCode` or `traceId` for diagnostics. For HTTP errors, `traceId`
+uses `x-correlation-id` when the body has no trace ID.
 
 | Exception | When to expect it |
 | --- | --- |
@@ -108,27 +100,6 @@ response adds the status and duration. JSON bodies are indented, and `↳`
 marks where a long line continues. Debug logs include the full traffic,
 including credentials and application data.
 
-```text
-[anythink.http] ┌─ INFO — Request · GET
-[anythink.http] │ https://api.my.anythink.cloud/org/12345678/entities/notes/items
-[anythink.http] ├─ Headers
-[anythink.http] │ Authorization: Bearer example-token
-[anythink.http] ├─ Body
-[anythink.http] │ (empty)
-[anythink.http] └─
-
-[anythink.http] ┌─ INFO — Response · GET · 200 OK · 116 ms
-[anythink.http] │ https://api.my.anythink.cloud/org/12345678/entities/notes/items
-[anythink.http] ├─ Headers
-[anythink.http] │ content-type: application/json
-[anythink.http] ├─ Body
-[anythink.http] │ {
-[anythink.http] │   "items": [],
-[anythink.http] │   "has_next_page": false
-[anythink.http] │ }
-[anythink.http] └─
-```
-
 ## Architecture
 
 `AnythinkClient` owns the project configuration and session. Auth and entity
@@ -136,8 +107,7 @@ operations share a small Dio transport that maps HTTP failures to SDK
 exceptions. Routes declare whether they need a signed-in session. An
 internal Dio interceptor attaches bearer tokens and can replay an
 authenticated read once after a `401`. The session manager coordinates
-token rotation. The Flutter example creates one client from the project ID
-and optional API origin, then passes it to the sign-in and records screens.
+token rotation. The Flutter example injects one client into its screens.
 
 ## Flutter example
 
@@ -169,7 +139,7 @@ From the checkout root:
 ```sh
 dart pub get
 dart format --output=none --set-exit-if-changed lib test example/lib example/test
-dart analyze
+dart analyze lib test
 dart test
 ```
 

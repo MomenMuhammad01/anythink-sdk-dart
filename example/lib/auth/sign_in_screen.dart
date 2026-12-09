@@ -41,7 +41,6 @@ class _SignInScreenState extends State<SignInScreen> {
     if (_busy || !_formKey.currentState!.validate()) return;
     final email = _email.text.trim();
     final password = _password.text;
-    _password.clear();
     setState(() {
       _busy = true;
       _message = null;
@@ -57,7 +56,10 @@ class _SignInScreenState extends State<SignInScreen> {
       });
       return;
     }
-    if (mounted) widget.onSignedIn(context);
+    if (!mounted) return;
+    _email.clear();
+    _password.clear();
+    widget.onSignedIn(context);
   }
 
   @override
@@ -69,60 +71,56 @@ class _SignInScreenState extends State<SignInScreen> {
           constraints: const BoxConstraints(maxWidth: 600),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Sign in',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _email,
-                    enabled: !_busy,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.username],
-                    textInputAction: TextInputAction.next,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter your email.'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _password,
-                    enabled: !_busy,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (value) => value == null || value.isEmpty
-                        ? 'Enter your password.'
-                        : null,
-                  ),
-                  if (_message case final String message) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      message,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? 'Signing in…' : 'Sign in'),
-                  ),
-                  if (_busy) const LinearProgressIndicator(),
-                ],
-              ),
-            ),
+            child: _buildForm(context),
           ),
         ),
       ),
+    ),
+  );
+
+  Widget _buildForm(BuildContext context) => Form(
+    key: _formKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Sign in', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _email,
+          enabled: !_busy,
+          decoration: const InputDecoration(labelText: 'Email'),
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.username],
+          textInputAction: TextInputAction.next,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Enter your email.'
+              : null,
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _password,
+          enabled: !_busy,
+          decoration: const InputDecoration(labelText: 'Password'),
+          obscureText: true,
+          autofillHints: const [AutofillHints.password],
+          onFieldSubmitted: (_) => _submit(),
+          validator: (value) =>
+              value == null || value.isEmpty ? 'Enter your password.' : null,
+        ),
+        if (_message case final String message) ...[
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(_busy ? 'Signing in…' : 'Sign in'),
+        ),
+        if (_busy) const LinearProgressIndicator(),
+      ],
     ),
   );
 }

@@ -8,7 +8,7 @@ sealed class AnythinkException implements Exception {
   /// The HTTP status, when associated with an HTTP error response.
   final int? statusCode;
 
-  /// Anythink's trace ID, when included in the response.
+  /// The response body trace ID or the `x-correlation-id` header, if present.
   final String? traceId;
 
   @override

@@ -53,55 +53,58 @@ class _RecordsScreenState extends State<RecordsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final records = _records;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Entity records')),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                TextField(
-                  controller: _entityName,
-                  enabled: !_loading,
-                  decoration: const InputDecoration(
-                    labelText: 'Entity API name',
-                    hintText: 'notes',
-                  ),
-                  textInputAction: TextInputAction.go,
-                  onSubmitted: (_) => _readRecords(),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Entity records')),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextField(
+                controller: _entityName,
+                enabled: !_loading,
+                decoration: const InputDecoration(
+                  labelText: 'Entity API name',
+                  hintText: 'notes',
                 ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton(
-                    onPressed: _loading ? null : _readRecords,
-                    child: Text(_loading ? 'Loading…' : 'Load records'),
-                  ),
+                textInputAction: TextInputAction.go,
+                onSubmitted: (_) => _readRecords(),
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  onPressed: _loading ? null : _readRecords,
+                  child: Text(_loading ? 'Loading…' : 'Load records'),
                 ),
-                if (_loading) const LinearProgressIndicator(),
-                if (_error case final String error) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    error,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                if (records != null) ...[
-                  const SizedBox(height: 16),
-                  if (records.isEmpty) const Text('No records to display.'),
-                  for (final record in records) RecordTile(record: record),
-                ],
-              ],
-            ),
+              ),
+              if (_loading) const LinearProgressIndicator(),
+              ..._buildResults(context),
+            ],
           ),
         ),
       ),
-    );
+    ),
+  );
+
+  List<Widget> _buildResults(BuildContext context) {
+    if (_error case final String error) {
+      return [
+        const SizedBox(height: 16),
+        Text(
+          error,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ];
+    }
+    final records = _records;
+    if (records == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      if (records.isEmpty) const Text('No records to display.'),
+      for (final record in records) RecordTile(record: record),
+    ];
   }
 }

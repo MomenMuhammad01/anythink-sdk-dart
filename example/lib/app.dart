@@ -28,23 +28,31 @@ class ExampleApp extends StatelessWidget {
       SignInScreen(
         client: client,
         message: message,
-        onSignedIn: (context) {
-          Navigator.of(context).pushReplacement<void, void>(
-            MaterialPageRoute<void>(
-              builder: (_) => SignedInScreen(
-                client: client,
-                onSessionEnded: (context, message) {
-                  Navigator.of(context).pushReplacement<void, void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _signIn(client, message: message),
-                    ),
-                  );
-                },
-              ),
-            ),
-          );
-        },
+        onSignedIn: (context) => _showSignedIn(context, client),
       );
+
+  static void _showSignedIn(BuildContext context, AnythinkClient client) {
+    final screen = SignedInScreen(
+      client: client,
+      onSessionEnded: (context, message) =>
+          _showSignIn(context, client, message),
+    );
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+
+  static void _showSignIn(
+    BuildContext context,
+    AnythinkClient client,
+    String? message,
+  ) {
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _signIn(client, message: message),
+      ),
+    );
+  }
 }
 
 class _ConfigurationError extends StatelessWidget {
