@@ -27,21 +27,17 @@ Built around a small, predictable API, the SDK handles authentication, session m
 
 ### 1. Install the SDK
 
-Clone the repository:
-
-```bash
-git clone https://github.com/MomenMuhammad01/anythink-sdk-dart.git
-```
-
-The package requires Dart 3.14 or later in the Dart 3 series. Add it to your application's `pubspec.yaml` using a local path:
+The package requires Dart 3.14 or later in the Dart 3 series. Add the Git dependency directly to your application's `pubspec.yaml`:
 
 ```yaml
 dependencies:
   anythink_sdk:
-    path: ../anythink-sdk-dart
+    git:
+      url: https://github.com/MomenMuhammad01/anythink-sdk-dart.git
+      ref: main
 ```
 
-Adjust the path to match your checkout, then run `flutter pub get` (or `dart pub get` for a Dart-only project).
+Run `flutter pub get` (or `dart pub get` for a Dart-only project). No manual clone is required. While the repository is private, Git must be authenticated with an account that has access. For reproducible builds, replace `main` with a specific commit SHA.
 
 ### 2. Configure your Anythink project
 
