@@ -50,7 +50,7 @@ dependencies:
       ref: main
 ```
 
-Run `flutter pub get` (or `dart pub get` for a Dart-only project). No manual clone is required. While the repository is private, Git must be authenticated with an account that has access. For reproducible builds, replace `main` with a specific commit SHA.
+Run `flutter pub get` (or `dart pub get` for a Dart-only project). No manual clone is required. For reproducible builds, replace `main` with a specific commit SHA.
 
 ### 2. Configure your Anythink project
 
