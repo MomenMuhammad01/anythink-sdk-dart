@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="374" viewBox="0 0 900 374" role="img" aria-labelledby="title desc">
+  <title id="title">Flutter example flow</title>
+  <desc id="desc">Illustrative mobile screens showing email and password sign-in, a signed-in session, and optional entity record browsing. Animated dots indicate the flow between screens.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    .label { font-size: 14px; fill: #475569; font-weight: 600; }
+    .heading { font-size: 12px; fill: #20243a; font-weight: 600; }
+    .field { font-size: 11px; fill: #555b70; }
+    .button { font-size: 11px; fill: #ffffff; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; fill: #475569; }
+    @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+  </style>
+  <rect x="1" y="1" width="898" height="372" rx="18" fill="#f1f5f9" stroke="#dce3ed"/>
+  <defs>
+    <g id="phone">
+      <rect width="166" height="300" rx="22" fill="#253049"/>
+      <rect x="5" y="5" width="156" height="290" rx="18" fill="#fcfbff"/>
+      <rect x="58" y="12" width="50" height="5" rx="2.5" fill="#253049"/>
+      <rect x="53" y="285" width="60" height="3.5" rx="1.75" fill="#9da6b6"/>
+    </g>
+  </defs>
+  <g transform="translate(75 20)">
+    <use href="#phone"/>
+    <text class="heading" x="83" y="40" text-anchor="middle">Anythink SDK Example</text>
+    <path d="M6 53H160" stroke="#e6e6ef"/>
+    <text x="18" y="91" font-size="17" font-weight="600" fill="#20243a">Sign in</text>
+    <rect x="17" y="106" width="132" height="35" rx="5" fill="none" stroke="#9295aa"/>
+    <text class="field" x="27" y="128">Email</text>
+    <rect x="17" y="151" width="132" height="35" rx="5" fill="none" stroke="#9295aa"/>
+    <text class="field" x="27" y="173">Password</text>
+    <rect x="17" y="202" width="132" height="30" rx="15" fill="#4f46a5"/>
+    <text class="button" x="83" y="221" text-anchor="middle">Sign in</text>
+    <text class="label" x="83" y="328" text-anchor="middle">01 / Sign in</text>
+  </g>
+  <g transform="translate(367 20)">
+    <use href="#phone"/>
+    <text class="heading" x="17" y="40">Signed in</text>
+    <text x="148" y="40" text-anchor="end" fill="#4f46a5" font-size="11" font-weight="600">Sign out</text>
+    <path d="M6 53H160" stroke="#e6e6ef"/>
+    <rect x="20" y="137" width="126" height="33" rx="16.5" fill="#4f46a5"/>
+    <text class="button" x="83" y="158" text-anchor="middle">Browse records</text>
+    <text class="label" x="83" y="328" text-anchor="middle">02 / Session</text>
+  </g>
+  <g transform="translate(659 20)">
+    <use href="#phone"/>
+    <path d="M24 32L17 39L24 46M17 39H28" stroke="#20243a" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="heading" x="39" y="43">Entity records</text>
+    <path d="M6 53H160" stroke="#e6e6ef"/>
+    <rect x="17" y="68" width="132" height="38" rx="5" fill="none" stroke="#9295aa"/>
+    <rect x="24" y="63" width="91" height="13" fill="#fcfbff"/>
+    <text x="27" y="73" font-size="9" fill="#555b70">Entity API name</text>
+    <text class="field" x="27" y="94">notes</text>
+    <rect x="17" y="116" width="105" height="29" rx="14.5" fill="#4f46a5"/>
+    <text class="button" x="69.5" y="134.5" text-anchor="middle">Load records</text>
+    <rect x="17" y="158" width="132" height="67" rx="9" fill="#eae8f4"/>
+    <text class="heading" x="28" y="176">Note 1</text>
+    <path d="M130 173L135 168L140 173" fill="none" stroke="#68637c" stroke-width="1.5"/>
+    <text class="mono" x="28" y="195">{ "id": 1,</text>
+    <text class="mono" x="28" y="209">  "title": "Note 1" }</text>
+    <rect x="17" y="234" width="132" height="31" rx="9" fill="#eae8f4"/>
+    <text class="heading" x="28" y="254">Note 2</text>
+    <path d="M130 246L135 251L140 246" fill="none" stroke="#68637c" stroke-width="1.5"/>
+    <text class="label" x="83" y="328" text-anchor="middle">03 / Records</text>
+  </g>
+  <g fill="none" stroke="#a2abc0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M257 170H348M342 164L348 170L342 176"/>
+    <path d="M549 170H640M634 164L640 170L634 176"/>
+  </g>
+  <g class="motion" fill="#4f46a5">
+    <circle cx="257" cy="170" r="3.5" opacity="0">
+      <animate attributeName="cx" values="257;348;348;348" keyTimes="0;0.38;0.4;1" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.04;0.35;0.4;1" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="549" cy="170" r="3.5" opacity="0">
+      <animate attributeName="cx" values="549;549;640;640" keyTimes="0;0.48;0.86;1" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.48;0.52;0.83;0.88;1" dur="5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
